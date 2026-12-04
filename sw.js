@@ -2,7 +2,7 @@
 // Network-first: people always get the latest events list when online,
 // and the last copy they saw if they're offline at the courts.
 // Bump VERSION if you ever need to force-clear the cache.
-const VERSION = "atp-events-v37";
+const VERSION = "atp-events-v39";
 const CORE = ["./", "index.html", "manifest.json", "icons/icon-192.png", "icons/icon-512.png", "icons/logo.png", "icons/dural.png", "icons/ps.png", "icons/dupr-blue.png", "icons/dupr-white.png",
   "flyers/back-by-popular-demand-card-720.webp", "flyers/back-by-popular-demand-card-1080.webp"];
 
@@ -41,9 +41,10 @@ self.addEventListener("fetch", (e) => {
     // again if it changed), so new logos and events show up straight away.
     fetch(req.url, { cache: "no-cache", credentials: "same-origin" })
       .then((res) => {
-        const copy = res.clone();
-        caches.open(VERSION).then((c) => c.put(req, copy));
-        return res;
+        // Only keep good copies. A "not found" while GitHub is mid-publish
+        // must never be saved and shown again later.
+        if (res.ok) { const copy = res.clone(); caches.open(VERSION).then((c) => c.put(req, copy)); return res; }
+        return caches.match(req).then((hit) => hit || res);
       })
       .catch(() => caches.match(req).then((hit) => hit || caches.match("index.html")))
   );

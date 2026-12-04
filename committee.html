@@ -51,6 +51,9 @@ h2 { margin: 0; font-family: var(--display); font-weight: 700; font-size: 14px; 
 .tool b { display: block; color: var(--fg); font-family: var(--display); font-weight: 800; font-size: 22px; line-height: 1.05; text-transform: uppercase; }
 .tool span { font-size: 14px; color: var(--muted); }
 .tool .go { font-family: var(--display); font-weight: 700; font-size: 20px; color: var(--court); }
+.tool .badge { display: inline-block; margin-top: 6px; font: 700 12px var(--display); letter-spacing: .08em; text-transform: uppercase; font-style: normal;
+  background: var(--ball); color: #0b344b; border-radius: 6px; padding: 2px 8px; }
+.tool.off { opacity: .6; pointer-events: none; }
 .soon { border-style: dashed; color: var(--muted); font-size: 15px; }
 </style>
 </head>
@@ -80,6 +83,13 @@ h2 { margin: 0; font-family: var(--display); font-weight: 700; font-size: 14px; 
           <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 20V11M12 20V5M19 20v-6"/></svg>
         </span>
         <span><b>App stats</b><span>How many phones have the Events app, and how often it's opened</span></span>
+        <span class="go" aria-hidden="true">→</span>
+      </a>
+      <a class="tool" id="assets" href="https://assets.atppickleballclub.com.au">
+        <span class="ic" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="7" width="16" height="13" rx="2"/><path d="M9 7V5h6v2M12 10.5v6M9 13.5h6"/></svg>
+        </span>
+        <span><b>Asset register</b><span>First aid kits, defibs and club equipment</span><em class="badge" id="assets-soon">Coming soon</em></span>
         <span class="go" aria-hidden="true">→</span>
       </a>
       <div class="card soon">More committee links and tools will go here.</div>
@@ -122,6 +132,11 @@ $("login").addEventListener("submit", async ev => {
 });
 $("out").addEventListener("click", () => { ATP_AUTH.signOut(); show("login"); });
 $("keep").checked = ATP_AUTH.remembered();
+
+// Asset register: change to true once assets.atppickleballclub.com.au is live.
+const ASSETS_LIVE = false;
+if (!ASSETS_LIVE) { $("assets").classList.add("off"); $("assets").removeAttribute("href"); $("assets").setAttribute("aria-disabled", "true"); }
+else $("assets-soon").hidden = true;
 
 enter();
 </script>
