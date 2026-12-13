@@ -285,7 +285,9 @@ const EVENTS = [
     date: "2026-12-13",
     time: "10am – 1pm",
     theme: "xmas",
-    banner: "flyers/back-by-popular-demand-card-1080.webp",
+    done: true,   // finished: shows with the results, not as "On today"
+    banner: "flyers/xmas-3x3-results-1080.webp",
+    alt: "ATP 3x3 Christmas Pickleball Champions, 13 December 2026. Division A: ShakeBake3 (Arvi Ram, Stephen Reardon, Vanessa Jones). Division B: Pickled Pinkmas (Elizabeth Bruce, Linda Mckinnon, Trudi Nixon). View results.",
     url: "https://intraclub.atppickleballclub.com.au",
     flyer: "flyers/dink-the-halls.jpg"
   },
@@ -377,6 +379,7 @@ function bannerImg(e, eager) {
 }
 
 function bannerAlt(e) {
+  if (e.alt) return e.alt;
   return [e.name, e.sub, e.date ? longDate(e) : "", e.time].filter(Boolean).join(", ");
 }
 
