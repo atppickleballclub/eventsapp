@@ -292,6 +292,16 @@ const EVENTS = [
     flyer: "flyers/dink-the-halls.jpg"
   },
   {
+    // Weekly sessions: weekly: true keeps the tile in "More events" all the time
+    // with a "Weekly" chip. Put the day and time in sub, e.g. "Wednesdays · 6–8pm".
+    name: "Kings & Queens of the Court",
+    short: "Kings & Queens",
+    sub: "Weekly pickleball session",
+    clubs: ["atp", "kq"],
+    weekly: true,
+    url: "https://kingsqueens.atppickleballclub.com.au"
+  },
+  {
     name: "DUPR Rating Sessions",
     clubs: ["atp", "dupr"],
     date: null,
@@ -314,7 +324,8 @@ const CLUBS = {
   dural: { name: "The Centre Dural Pickleball Club", initials: "DPC", logo: "icons/dural.png", bg: "#ffffff" },
   ps:    { name: "Port Stephens Pickleball Club", initials: "PS",  logo: "icons/ps.png",    bg: "#0b344b" },
   // Wide logos (wordmarks). logoDark = the version shown when the phone is in dark mode.
-  dupr:  { name: "DUPR", logo: "icons/dupr-blue.png", logoDark: "icons/dupr-white.png", wide: true }
+  dupr:  { name: "DUPR", logo: "icons/dupr-blue.png", logoDark: "icons/dupr-white.png", wide: true },
+  kq:    { name: "Kings & Queens of the Court", logo: "icons/crown.png", wide: true }
 };
 /* ================================= */
 
@@ -322,7 +333,7 @@ const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov
 const today = new Date(); today.setHours(0,0,0,0);
 const parse = s => { if (!s) return null; const [y,m,d] = s.split("-").map(Number); return new Date(y, m-1, d); };
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const status = e => { const d = parse(e.date); if (e.done) return "results"; if (!d) return "tba"; if (+d === +today) return "live"; return d < today ? "results" : "upcoming"; };
+const status = e => { const d = parse(e.date); if (e.done) return "results"; if (e.weekly) return "weekly"; if (!d) return "tba"; if (+d === +today) return "live"; return d < today ? "results" : "upcoming"; };
 const daysTo = e => Math.round((parse(e.date) - today) / 86400000);
 const longDate = e => parse(e.date).toLocaleDateString("en-AU", { weekday: "short", day: "numeric", month: "long", year: "numeric" });
 const shortDate = e => { const d = parse(e.date); return d ? `${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}` : ""; };
@@ -332,7 +343,7 @@ function crests(e) {
   const list = keys.map(k => CLUBS[k]);
   if (!list.length) return "";
   const one = c => c.wide
-    ? `<span class="crest wide" role="img" aria-label="${esc(c.name)}"><img class="lt" src="${esc(c.logo)}" alt="">${c.logoDark ? `<img class="dk" src="${esc(c.logoDark)}" alt="">` : ""}</span>`
+    ? `<span class="crest wide" role="img" aria-label="${esc(c.name)}"><img${c.logoDark ? ' class="lt"' : ""} src="${esc(c.logo)}" alt="">${c.logoDark ? `<img class="dk" src="${esc(c.logoDark)}" alt="">` : ""}</span>`
     : c.logo && c.bg
     ? `<span class="crest token" style="background:${esc(c.bg)}"><img src="${esc(c.logo)}" alt="${esc(c.name)}"></span>`
     : c.logo ? `<img class="crest" src="${esc(c.logo)}" alt="${esc(c.name)}">`
@@ -345,8 +356,15 @@ function crests(e) {
 // Event site links say they came from the app, so the event site's usage
 // stats can split "from the Events app" and "QR code / direct link".
 function fromApp(url) {
-  try { const u = new URL(url); u.searchParams.set("from", "app"); return u.href; } catch (e) { return url; }
+  try { const u = new URL(url); u.searchParams.set("from", "app"); u.searchParams.set("at", Date.now().toString(36)); return u.href; } catch (e) { return url; }
 }
+// Stamp the time again at the moment of the tap. The event site only counts
+// "from the app" if the stamp is recent, so a link copied out of the app and
+// shared in a group chat later counts as a direct link, not an app tap.
+document.addEventListener("click", ev => {
+  const a = ev.target.closest && ev.target.closest('a[href*="from=app"]');
+  if (a) a.href = fromApp(a.href);
+}, true);
 
 function hero(e) {
   const s = status(e), n = daysTo(e);
@@ -390,7 +408,7 @@ function tile(e) {
     const img = bannerImg(e, true);
     return link ? `<a class="tile banner" href="${esc(link)}">${img}</a>` : `<div class="tile banner">${img}</div>`;
   }
-  const chip = { upcoming: "Upcoming", live: "On today", results: "Result", tba: "Coming soon" }[s];
+  const chip = { upcoming: "Upcoming", live: "On today", results: "Result", tba: "Coming soon", weekly: "Weekly" }[s];
   const when = shortDate(e);
   const foot = s === "results" && e.result ? `<span class="res">${esc(e.result)}</span>`
     : e.url ? `<span class="go">${s === "results" ? "Results" : "Open"} →</span>`
