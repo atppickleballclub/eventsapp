@@ -292,20 +292,21 @@ const EVENTS = [
     flyer: "flyers/dink-the-halls.jpg"
   },
   {
-    // Weekly sessions: weekly: true keeps the tile in "More events" all the time
-    // with a "Weekly" chip. Put the day and time in sub, e.g. "Wednesdays · 6–8pm".
+    // Regular sessions: repeat: "Weekly" or "Monthly" keeps the tile in "More events"
+    // all the time, with that word as its label. Put the day and time in sub,
+    // e.g. "Wednesdays · 6–8pm".
     name: "Kings & Queens of the Court",
     short: "Kings & Queens",
     sub: "Weekly pickleball session",
     clubs: ["atp", "kq"],
-    weekly: true,
+    repeat: "Weekly",
     url: "https://kingsqueens.atppickleballclub.com.au"
   },
   {
     name: "DUPR Rating Sessions",
     clubs: ["atp", "dupr"],
-    date: null,
-    url: null
+    repeat: "Monthly",
+    url: "https://dupr.atppickleballclub.com.au"
   },
   {
     name: "Interclub Challenge",
@@ -333,7 +334,7 @@ const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov
 const today = new Date(); today.setHours(0,0,0,0);
 const parse = s => { if (!s) return null; const [y,m,d] = s.split("-").map(Number); return new Date(y, m-1, d); };
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const status = e => { const d = parse(e.date); if (e.done) return "results"; if (e.weekly) return "weekly"; if (!d) return "tba"; if (+d === +today) return "live"; return d < today ? "results" : "upcoming"; };
+const status = e => { const d = parse(e.date); if (e.done) return "results"; if (e.repeat) return "repeat"; if (!d) return "tba"; if (+d === +today) return "live"; return d < today ? "results" : "upcoming"; };
 const daysTo = e => Math.round((parse(e.date) - today) / 86400000);
 const longDate = e => parse(e.date).toLocaleDateString("en-AU", { weekday: "short", day: "numeric", month: "long", year: "numeric" });
 const shortDate = e => { const d = parse(e.date); return d ? `${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}` : ""; };
@@ -408,7 +409,7 @@ function tile(e) {
     const img = bannerImg(e, true);
     return link ? `<a class="tile banner" href="${esc(link)}">${img}</a>` : `<div class="tile banner">${img}</div>`;
   }
-  const chip = { upcoming: "Upcoming", live: "On today", results: "Result", tba: "Coming soon", weekly: "Weekly" }[s];
+  const chip = { upcoming: "Upcoming", live: "On today", results: "Result", tba: "Coming soon", repeat: e.repeat }[s];
   const when = shortDate(e);
   const foot = s === "results" && e.result ? `<span class="res">${esc(e.result)}</span>`
     : e.url ? `<span class="go">${s === "results" ? "Results" : "Open"} →</span>`
